@@ -39,6 +39,12 @@ function pageData(string $html): array {
     }
     return json_decode($match[1], true, 512, JSON_THROW_ON_ERROR);
 }
+final class TokenModel extends ZoltaGaska\Database\Model
+{
+    protected string $table = 'gaska_tokens';
+    protected string $primaryKey = 'code';
+    protected array $fillable = ['code', 'label'];
+}
 $temp = sys_get_temp_dir() . '/gaska-tests-' . bin2hex(random_bytes(8));
 mkdir($temp);
 $root = dirname(__DIR__);
@@ -149,6 +155,16 @@ try {
     check($fresh->id !== null && Post::count() === 2, 'new model save');
     check(Post::orderBy('id', 'desc')->first()->id == $fresh->id, 'ordering');
     check(count(Post::orderBy('id')->limit(1, 1)->get()) === 1, 'pagination');
+    check(Post::orderBy('id')->limit(1, 1)->first()->id == $fresh->id, 'first keeps offset');
+    check(Post::orderBy('id')->limit(1, 5)->first() === null, 'first past the end');
+    $pdo->exec('DROP TABLE IF EXISTS gaska_tokens');
+    $pdo->exec('CREATE TABLE gaska_tokens (code VARCHAR(64) PRIMARY KEY, label VARCHAR(200) NOT NULL)');
+    $token = TokenModel::create(['code' => 'abc-123', 'label' => 'Tekstowy klucz']);
+    check($token->code === 'abc-123' && $token->label === 'Tekstowy klucz', 'create with explicit text key');
+    $saved = new TokenModel(['code' => 'xyz', 'label' => 'Save']);
+    $saved->save();
+    check($saved->code === 'xyz' && TokenModel::count() === 2, 'save with explicit text key');
+    $pdo->exec('DROP TABLE gaska_tokens');
     check($fresh->delete() && !$fresh->delete(), 'model delete idempotent');
     Connection::disconnect();
     check(Post::find($id)->title === 'Zmieniony', 'data survives reconnect');

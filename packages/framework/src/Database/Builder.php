@@ -90,8 +90,10 @@ final class Builder
 
     public function first(): ?Model
     {
+        // Keep the caller's offset; limit() would reset it to 0.
         $query = clone $this;
-        return $query->limit(1)->get()[0] ?? null;
+        $query->limit = 1;
+        return $query->get()[0] ?? null;
     }
 
     public function find(int|string $id): ?Model
@@ -107,7 +109,10 @@ final class Builder
         $stmt = $this->pdo->prepare('INSERT INTO ' . $this->table . ' (' . implode(', ', $columns)
             . ') VALUES (' . implode(', ', array_fill(0, count($attributes), '?')) . ')');
         $stmt->execute(array_values($attributes));
-        return (new self($this->modelClass))->find($this->pdo->lastInsertId())
+        // lastInsertId() only identifies auto-increment keys; an explicit key identifies itself.
+        $keyName = $this->model->getKeyName();
+        $key = array_key_exists($keyName, $attributes) ? $attributes[$keyName] : $this->pdo->lastInsertId();
+        return (new self($this->modelClass))->find($key)
             ?? throw new \RuntimeException('Inserted record could not be read.');
     }
 
