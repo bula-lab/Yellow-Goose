@@ -11,6 +11,10 @@ D1 dodaje osobne biblioteki `yellow-goose/game-strategy` i `@yellow-goose/game-s
 Ekonomia pozostaje w aplikacji, aktualizacje korzystają z odpytywania HTTP.
 [Wdrożenie i walidacja D1](d1-implementation-2026-11-20.md).
 
+D2 wydziela realtime, game-server i opcjonalny adapter realtime-openswoole.
+Podstawowe pakiety zachowują PHP 8.1; proces OpenSwoole wymaga PHP >=8.3 i osobnej
+konfiguracji bez V8Js. [Wdrożenie i walidacja D2](d2-implementation-2026-12-08.md).
+
 ## 1. Granice i nazewnictwo
 
 - Biblioteka udostępnia kod i publiczny kontrakt. Instalacja nie włącza automatycznie

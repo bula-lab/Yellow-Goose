@@ -102,7 +102,10 @@ instancje modeli, transformacje, autosave, Undo/Redo i kontrolę konfliktów dw�
 D1 dodaje osobny game-strategy i klienta HTTP: budowy według czasu serwera,
 atomowe koszty, jednorazowe nagrody i ranking sezonowy.
 [Gra demonstracyjna](examples/strategy-game/README.md) · [Wyniki D1](docs/reports/d1-implementation-2026-11-20.md).
-Import CAD i symulacja na żywo D2 są kolejnymi etapami.
+D2 dodaje opcjonalne realtime, game-server i adapter OpenSwoole: autorytatywny ruch,
+checkpointy, reconnect i trwały wynik meczu. [Demonstracja multiplayer](examples/live-game/README.md)
+· [Wyniki D2](docs/reports/d2-implementation-2026-12-08.md).
+Import CAD C2 i pomiary E pozostają kolejnymi etapami.
 
 Logo, warianty i pliki źródłowe: [identyfikacja frameworka](docs/branding.md).
 
