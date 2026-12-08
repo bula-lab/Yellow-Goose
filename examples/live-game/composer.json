@@ -1,0 +1,17 @@
+{
+  "name": "yellow-goose/live-game-example",
+  "type": "project",
+  "description": "Authoritative multiplayer arena with PHP WebSocket and checkpoint recovery",
+  "require": {
+    "php": ">=8.3",
+    "ext-pdo_sqlite": "*",
+    "ext-session": "*",
+    "yellow-goose/game-server": "^0.2",
+    "yellow-goose/realtime": "^0.2",
+    "yellow-goose/realtime-openswoole": "^0.2",
+    "yellow-goose/react-bridge": "^0.2",
+    "yellow-goose/ssr-v8js": "^0.2"
+  },
+  "autoload": {"psr-4": {"Arena\\": "src/Arena/"}},
+  "repositories": [{"type": "path", "url": "../../packages/php/*"}]
+}

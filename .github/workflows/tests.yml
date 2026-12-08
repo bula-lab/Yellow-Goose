@@ -20,6 +20,7 @@ jobs:
       - run: composer validate --no-check-publish
       - run: composer test
       - run: python3 scripts/check-packages.py
+      - run: python3 tests/d2-packages.py --core-only
   mysql:
     runs-on: ubuntu-latest
     services:
@@ -65,15 +66,29 @@ jobs:
           YG_INTEGRATION_MYSQL: '1'
           MYSQL_TEST_DATABASE: yellow_goose_test
           MYSQL_TEST_PASSWORD: test-password
+      - run: php tests/d2.php --mysql
+        env:
+          YG_INTEGRATION_MYSQL: '1'
+          MYSQL_TEST_DATABASE: yellow_goose_test
+          MYSQL_TEST_PASSWORD: test-password
   browser:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Build PHP V8Js and browser test environment
         run: docker build --target test -t yellow-goose-test -f tests/docker/V8Js.Dockerfile .
+      - name: Build optional PHP WebSocket transport
+        run: |
+          docker build --target test -t yellow-goose-realtime-test -f tests/docker/Realtime.Dockerfile .
+          docker create --name realtime-extension yellow-goose-realtime-test
+          docker cp realtime-extension:/usr/lib/php/20240924/openswoole.so "$RUNNER_TEMP/openswoole.so"
+          docker rm realtime-extension
+      - name: Verify physical WebSocket packages without Node
+        run: docker run --rm --network none -v "$PWD:/app:ro" yellow-goose-realtime-test python3 tests/d2-packages.py
       - name: Clean install, verification and Chromium E2E
         run: |
-          docker run --rm --shm-size=1g -v "$PWD:/app" yellow-goose-test sh -ec '
+          docker run --rm --shm-size=1g -v "$PWD:/app" -v "$RUNNER_TEMP/openswoole.so:/usr/lib/php/20240924/openswoole.so:ro" yellow-goose-test sh -ec '
+            echo extension=openswoole.so > /etc/php/8.4/cli/conf.d/30-openswoole.ini
             composer install --no-interaction --prefer-dist
             npm ci
             GASKA_PACKAGE_BROWSER=1 npm run verify:all
@@ -88,6 +103,7 @@ jobs:
             python3 tests/modules-cgi.py
             python3 tests/c1-http.py
             python3 tests/d1-http.py
+            python3 tests/d2-http.py
           '
       - uses: actions/upload-artifact@v4
         if: always()
