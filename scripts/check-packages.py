@@ -13,6 +13,9 @@ ALLOWED = {
     'cms': {'core', 'security', 'resources', 'database'},
     'scene-api': {'core', 'security', 'database'},
     'game-strategy': {'core', 'security', 'database', 'jobs'},
+    'realtime': {'core', 'security', 'database'},
+    'game-server': {'core', 'security', 'database', 'realtime'},
+    'realtime-openswoole': {'realtime'},
 }
 packages = [ROOT / 'packages/framework', *sorted((ROOT / 'packages/php').iterdir())]
 graph, classes, owners = {}, {}, {}
@@ -22,7 +25,7 @@ for directory in packages:
     short = name.split('/')[1]
     dependencies = {item.split('/')[1] for item in manifest['require'] if item.startswith('yellow-goose/')}
     assert dependencies == ALLOWED[short], (name, dependencies)
-    assert manifest['require']['php'] == '>=8.1'
+    assert manifest['require']['php'] == ('>=8.3' if short == 'realtime-openswoole' else '>=8.1')
     graph[short] = dependencies
     for file in (directory / 'src').rglob('*.php'):
         source = file.read_text()
@@ -69,6 +72,6 @@ for directory in (ROOT / 'packages/js').iterdir():
     peers = ['react', 'react-dom'] if directory.name in {'react', 'vite'} else ['react']
     for peer in peers:
         assert manifest['peerDependencies'][peer] == '19.3.1'
-    if directory.name in {'react', 'vite', 'ui', 'scene', 'editor', 'game-strategy'}:
+    if directory.name in {'react', 'vite', 'ui', 'scene', 'editor', 'game-strategy', 'realtime'}:
         assert not any('babylon' in name or name == 'three' for name in manifest.get('dependencies', {})), manifest['name']
 print(f'PASS: {len(graph)} PHP packages, acyclic graph, {len(classes)} unique class owners and npm exports')

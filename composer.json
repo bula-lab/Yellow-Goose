@@ -6,6 +6,9 @@
             "App\\": "app/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {"ZoltaGaska\\Realtime\\OpenSwoole\\": "packages/php/realtime-openswoole/src/OpenSwoole/"}
+    },
     "require": {
         "php": ">=8.1",
         "ext-pdo": "*",
@@ -18,7 +21,7 @@
         "ext-pdo_mysql": "For MySQL connections"
     },
     "scripts": {
-        "test": "php tests/contracts.php && php tests/run.php && php tests/navigation.php && php tests/modules.php && php tests/integration-foundation.php && php tests/b1.php && php tests/b2.php && php tests/c1.php && php tests/d1.php"
+        "test": "php tests/contracts.php && php tests/run.php && php tests/navigation.php && php tests/modules.php && php tests/integration-foundation.php && php tests/b1.php && php tests/b2.php && php tests/c1.php && php tests/d1.php && php tests/d2.php && php tests/d2-arena.php"
     },
     "type": "project",
     "repositories": [
@@ -47,6 +50,8 @@
         "yellow-goose/assets": "^0.2",
         "yellow-goose/cms": "^0.2",
         "yellow-goose/scene-api": "^0.2",
-        "yellow-goose/game-strategy": "^0.2"
+        "yellow-goose/game-strategy": "^0.2",
+        "yellow-goose/realtime": "^0.2",
+        "yellow-goose/game-server": "^0.2"
     }
 }

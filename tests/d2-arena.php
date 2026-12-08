@@ -1,0 +1,46 @@
+<?php
+require __DIR__ . '/../vendor/autoload.php';
+require __DIR__ . '/../examples/live-game/src/Arena/ArenaSimulation.php';
+
+$simulation = new Arena\ArenaSimulation();
+$members = ['alice', 'bob'];
+$initial = $simulation->initialState($members);
+$count = 0;
+$check = static function (bool $valid, string $message) use (&$count): void {
+    if (!$valid) throw new RuntimeException($message);
+    ++$count;
+};
+$waiting = $simulation->step($simulation->initialState(['alice']), ['alice'], [], 0.05);
+$check($waiting['status'] === 'waiting' && $waiting['remainingTicks'] === 1200, 'One player must not start the match clock');
+$bobFirst = $simulation->step($simulation->initialState(['bob']), $members, [], .05);
+$aliceFirst = $simulation->step($simulation->initialState(['alice']), $members, [], .05);
+$check($bobFirst['players'] === $aliceFirst['players'] && $bobFirst['players']['alice']['x'] !== $bobFirst['players']['bob']['x'], 'Joining order must not overlap player spawns');
+$move = $simulation->step($initial, $members, ['alice' => ['axes' => ['x' => 1, 'z' => 1]]], .05);
+$check(abs(hypot($move['players']['alice']['x'] - 1, $move['players']['alice']['z'] - 1) - .15) < .000001, 'Diagonal movement must remain 3 m/s');
+$fast = $simulation->step($initial, $members, ['alice' => ['axes' => ['x' => 1, 'z' => 0]]], 500);
+$check(abs($fast['players']['alice']['x'] - 1.15) < .000001, 'The step delta must be capped');
+$collect = $simulation->step($initial, $members, ['alice' => ['axes' => ['x' => 0, 'z' => 0], 'action' => 'collect']], .05);
+$check($collect['players']['alice']['score'] === 0 && count($collect['coins']) === 3, 'Remote collection must fail');
+$near = $initial;
+$near['players']['alice']['x'] = 3;
+$near['players']['alice']['z'] = 3;
+$collected = $simulation->step($near, $members, ['alice' => ['action' => 'collect']], .05);
+$again = $simulation->step($collected, $members, ['alice' => ['action' => 'collect']], .05);
+$check($collected['players']['alice']['score'] === 1 && $again['players']['alice']['score'] === 1, 'A crystal scores at most once');
+$wall = $initial;
+$wall['players']['alice']['x'] = 3.75;
+$wall['players']['alice']['z'] = 4;
+$blocked = $simulation->step($wall, $members, ['alice' => ['axes' => ['x' => 1, 'z' => 0]]], .05);
+$check($blocked['players']['alice']['x'] === 3.75, 'The wall must block movement');
+$edge = $initial;
+$edge['players']['alice']['x'] = .25;
+$bounded = $simulation->step($edge, $members, ['alice' => ['axes' => ['x' => -1, 'z' => 0]]], .05);
+$check($bounded['players']['alice']['x'] === .25, 'Arena bounds must block movement');
+$timeout = $initial;
+$timeout['status'] = 'running';
+$timeout['remainingTicks'] = 1;
+$timeout = $simulation->step($timeout, $members, [], .05);
+$check($simulation->result($timeout) === ['scores' => [['actorId' => 'alice', 'score' => 0], ['actorId' => 'bob', 'score' => 0]], 'winnerId' => null, 'reason' => 'timeout'], 'Time ends in a server-scored draw');
+$view = $simulation->view($initial, 'alice', ['alice']);
+$check(array_column($view['players'], 'actorId') === ['alice'], 'Revoked player must not be visible in a restored snapshot');
+echo "PASS: $count arena simulation checks\n";

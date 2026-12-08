@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e4f14e95f733ff4d7ce749db973af2ac",
+    "content-hash": "66f7521fe2a10170e08bae3c981a9fe5",
     "packages": [
         {
             "name": "yellow-goose/core",
@@ -729,6 +729,34 @@
             }
         },
         {
+            "name": "yellow-goose/game-server",
+            "version": "0.2.0",
+            "dist": {
+                "type": "path",
+                "url": "packages/php/game-server",
+                "reference": "d941afeaf2c9e8510b77039584661856be63bb92"
+            },
+            "require": {
+                "ext-pdo": "*",
+                "php": ">=8.1",
+                "yellow-goose/core": "^0.2",
+                "yellow-goose/database": "^0.2",
+                "yellow-goose/realtime": "^0.2",
+                "yellow-goose/security": "^0.2"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "ZoltaGaska\\GameServer\\": "src/GameServer/"
+                }
+            },
+            "description": "Fenced room authority, fixed-step simulation and durable match results",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
             "name": "yellow-goose/game-strategy",
             "version": "0.2.0",
             "dist": {
@@ -776,6 +804,33 @@
                 }
             },
             "description": "Transactional PHP job queue and command-line worker",
+            "transport-options": {
+                "symlink": true,
+                "relative": true
+            }
+        },
+        {
+            "name": "yellow-goose/realtime",
+            "version": "0.2.0",
+            "dist": {
+                "type": "path",
+                "url": "packages/php/realtime",
+                "reference": "7304daafe7902c673f6f48d921dc5cc777deba1a"
+            },
+            "require": {
+                "ext-pdo": "*",
+                "php": ">=8.1",
+                "yellow-goose/core": "^0.2",
+                "yellow-goose/database": "^0.2",
+                "yellow-goose/security": "^0.2"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "ZoltaGaska\\Realtime\\": "src/Realtime/"
+                }
+            },
+            "description": "WebSocket application ports and room-scoped single-use tickets",
             "transport-options": {
                 "symlink": true,
                 "relative": true
