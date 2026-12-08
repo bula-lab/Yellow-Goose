@@ -1,0 +1,13 @@
+{
+  "name": "@yellow-goose/realtime",
+  "version": "0.2.0",
+  "type": "module",
+  "files": ["src", "README.md"],
+  "exports": {
+    ".": "./src/store.js",
+    "./store": "./src/store.js",
+    "./react": "./src/react.js"
+  },
+  "peerDependencies": { "react": "19.3.1" },
+  "peerDependenciesMeta": { "react": { "optional": true } }
+}
