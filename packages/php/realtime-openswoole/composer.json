@@ -1,0 +1,16 @@
+{
+    "name": "yellow-goose/realtime-openswoole",
+    "version": "0.2.0",
+    "type": "library",
+    "description": "OpenSwoole WebSocket transport for Yellow Goose realtime applications",
+    "require": {
+        "php": ">=8.3",
+        "ext-openswoole": "^26.11.1",
+        "yellow-goose/realtime": "^0.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "ZoltaGaska\\Realtime\\OpenSwoole\\": "src/OpenSwoole/"
+        }
+    }
+}
